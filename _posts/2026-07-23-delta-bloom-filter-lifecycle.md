@@ -94,7 +94,7 @@ Bloom Filter가 있어도 삭제 워크로드의 파일·바이트 pruning에는
   <figcaption>그림 3. 파일 프루닝은 같고, Photon 경로만 달랐습니다.</figcaption>
 </figure>
 
-**파일 프루닝 지표와 Photon 실행 경로가 달랐습니다.**
+**파일 프루닝 지표는 같았고 Photon 실행 경로만 달랐습니다.**
 
 *달라진 것은 파일 수가 아니라 실행 경로였습니다.*
 
