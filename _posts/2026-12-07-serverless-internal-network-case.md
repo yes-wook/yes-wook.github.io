@@ -72,9 +72,11 @@ comments: true
 Host로 요청을 나누려면 NLB 뒤에 L7 단계가 하나 있어야 했습니다. 처음에는 이 단계를 직접 만들었습니다. 이미 운영 중인 EKS 클러스터에 Nginx 기반 gateway Pod를 올렸습니다.
 
 <figure class="visual-diagram visual-wide">
-  <img src="{{ '/assets/img/posts/serverless-internal-network-case/fig2-eks-proxy.png' | relative_url }}" alt="NLB 뒤에 EKS Nginx gateway Pod를 두어 Host별로 분기하는 구조" width="1460" height="560">
-  <figcaption>그림 2. NLB 뒤에 EKS의 Nginx gateway Pod를 두어 Host로 목적지를 나눴습니다. 등록되지 않은 Host는 gateway에서 421로 거부합니다.</figcaption>
+  <img src="{{ '/assets/img/posts/serverless-internal-network-case/fig2-eks-proxy.png' | relative_url }}" alt="다른 리전 VPC의 NLB에서 Direct Connect를 거쳐 서울 리전 EKS의 Nginx gateway Pod로 가는 구조" width="1700" height="620">
+  <figcaption>그림 2. NLB와 EKS는 리전이 다른 VPC에 있고, 같은 Direct Connect를 거쳐 이어집니다. gateway Pod는 Host로 목적지를 나누고, 등록되지 않은 Host는 421로 거부합니다.</figcaption>
 </figure>
+
+NLB가 있는 VPC와 EKS가 있는 VPC는 리전이 다릅니다. 두 VPC 사이에 피어링이나 Transit Gateway는 없지만, 두 VPC가 같은 Direct Connect에 연결되어 있어서 NLB의 target으로 서울 리전 EKS 노드를 등록할 수 있었습니다. 피어링 없이 다른 리전 VPC끼리 통신되는 이유는 [Direct Connect 개념 노트의 덧붙임](https://yes-wook.github.io/posts/aws-direct-connect-basics/#덧붙여-다른-리전의-vpc끼리도-통신됐던-이유)에서 정리했습니다.
 
 gateway가 열린 프록시가 되지 않도록 다음 원칙을 지켰습니다.
 
