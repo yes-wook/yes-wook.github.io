@@ -9,15 +9,15 @@ tags: [Databricks, Serverless, AWS, PrivateLink, NLB, ALB, Lambda, Networking]
 comments: true
 ---
 
-> 이 글의 서비스, 주소, 구성은 특정 회사와 환경을 식별할 수 없도록 일반화했습니다. 사내망으로 이어지는 연결은 개발 환경에서 시험용으로 구성했고, 검토를 받은 뒤 제거했습니다.
+> 이 글의 서비스, 주소, 구성은 특정 회사와 환경을 식별할 수 없도록 일반화했습니다. 사내망으로 이어지는 연결은 개발 환경에서 시험용으로 구성했고 검토를 받은 뒤 제거했습니다.
 
 ## 요약
 
-- Databricks Serverless는 컴퓨팅을 직접 관리하지 않아도 되지만, 내 VPC 밖에서 실행되므로 내부 서비스까지 가는 길은 따로 만들어야 합니다.
+- Databricks Serverless는 컴퓨팅을 직접 관리하지 않아도 되지만 내 VPC 밖에서 실행되므로 내부 서비스까지 가는 길은 따로 만들어야 합니다.
 - 처음에는 NCC·PrivateLink·NLB로 연결했습니다. 서비스를 추가하려고 하자 포트가 겹쳐서 확장하기 어렵다는 것을 알게 됐습니다.
-- Host로 요청을 나누는 Proxy를 EKS에 올렸지만, 다른 사람이 이어받아 개발·배포하기 어려운 구조였습니다.
+- Host로 요청을 나누는 Proxy를 EKS에 올렸지만 다른 사람이 이어받아 개발·배포하기 어려운 구조였습니다.
 - ALB Host rule로 바꾸자 도메인 기준으로 운영할 수 있었습니다. 대신 목적지 IP가 바뀌는 것을 감지하지 못해서 Lambda로 target 동기화를 만들었습니다.
-- 그 사이 Databricks에서 Private Network Gateway(PNG)가 Private Preview로 나왔습니다. 신청은 했지만, 도입하기 전에 보안 검토부터 받기로 했습니다.
+- 그 사이 Databricks에서 Private Network Gateway(PNG)가 Private Preview로 나왔습니다. 신청은 했지만 도입하기 전에 보안 검토부터 받기로 했습니다.
 
 ## 들어가며
 
@@ -76,7 +76,7 @@ Host로 요청을 나누려면 NLB 뒤에 L7 단계가 하나 있어야 했습�
   <figcaption>그림 2. NLB와 EKS는 리전이 다른 VPC에 있고, 같은 Direct Connect를 거쳐 이어집니다. gateway Pod는 Host로 목적지를 나누고, 등록되지 않은 Host는 421로 거부합니다.</figcaption>
 </figure>
 
-NLB가 있는 VPC와 EKS가 있는 VPC는 리전이 다릅니다. 두 VPC 사이에 피어링이나 Transit Gateway는 없지만, 두 VPC가 같은 Direct Connect에 연결되어 있어서 NLB의 target으로 서울 리전 EKS 노드를 등록할 수 있었습니다. 피어링 없이 다른 리전 VPC끼리 통신되는 이유는 [Direct Connect 개념 노트의 덧붙임](https://yes-wook.github.io/posts/aws-direct-connect-basics/#덧붙여-다른-리전의-vpc끼리도-통신됐던-이유)에서 정리했습니다.
+NLB가 있는 VPC와 EKS가 있는 VPC는 리전이 다릅니다. 두 VPC 사이에 피어링이나 Transit Gateway는 없지만 두 VPC가 같은 Direct Connect에 연결되어 있어서 NLB의 target으로 서울 리전 EKS 노드를 등록할 수 있었습니다. 피어링 없이 다른 리전 VPC끼리 통신되는 이유는 [Direct Connect 개념 노트의 덧붙임](https://yes-wook.github.io/posts/aws-direct-connect-basics/#덧붙여-다른-리전의-vpc끼리도-통신됐던-이유)에서 정리했습니다.
 
 gateway가 열린 프록시가 되지 않도록 다음 원칙을 지켰습니다.
 
@@ -84,7 +84,7 @@ gateway가 열린 프록시가 되지 않도록 다음 원칙을 지켰습니다
 - 등록되지 않은 Host는 `421 Misdirected Request`로 거부합니다.
 - 서비스 포트와 health check 포트는 따로 뒀습니다.
 - 접근 로그에는 상태 코드와 처리 시간만 남기고 URL·쿼리·인증 헤더는 남기지 않았습니다.
-- Pod 2개를 서로 다른 노드에 두고, root가 아닌 사용자와 읽기 전용 파일 시스템으로 실행합니다.
+- Pod 2개를 서로 다른 노드에 두고 root가 아닌 사용자와 읽기 전용 파일 시스템으로 실행합니다.
 
 배포 전에는 컨테이너 이미지 보안 점검과 패치 과정도 따로 거쳤습니다. 개발 환경에서 사내 웹 서비스 두 곳까지 연결되는 것을 확인했습니다.
 
@@ -99,7 +99,7 @@ Host를 읽는 일은 ALB도 할 수 있습니다. 직접 만든 gateway 대신 
   <figcaption>그림 3. PrivateLink와 NLB는 그대로 두고, 그 뒤의 분기를 ALB listener rule로 옮겼습니다. 서비스를 추가할 때는 target group과 rule만 늘리면 됩니다.</figcaption>
 </figure>
 
-PrivateLink의 endpoint service는 NLB에 연결되므로 Serverless에서 들어오는 앞부분은 그대로 두고, NLB 뒤를 ALB로 넘겼습니다. ALB에서는 서비스마다 target group을 만들고 Host rule로 연결합니다. 등록되지 않은 Host는 기본 규칙에서 거부합니다. [ALB listener rules](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-update-rules.html)
+PrivateLink의 endpoint service는 NLB에 연결되므로 Serverless에서 들어오는 앞부분은 그대로 두고 NLB 뒤를 ALB로 넘겼습니다. ALB에서는 서비스마다 target group을 만들고 Host rule로 연결합니다. 등록되지 않은 Host는 기본 규칙에서 거부합니다. [ALB listener rules](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/listener-update-rules.html)
 
 두 방식을 비교하면 다음과 같습니다.
 
@@ -116,7 +116,7 @@ PrivateLink의 endpoint service는 NLB에 연결되므로 Serverless에서 들�
 
 ### 목적지 IP가 바뀌어도 알 수 없었습니다
 
-ALB 방식을 시험 단계에서 계속 쓰는 구성으로 옮기려고 하자 다른 문제가 보였습니다. ALB target group에는 목적지를 **IP로** 등록합니다. 그런데 목적지 서비스는 도메인으로 운영되고, 그 도메인이 가리키는 IP는 언제든 바뀔 수 있습니다. 목적지 도메인은 Route 53처럼 제가 관리하는 DNS에 있지 않아서 IP가 바뀌었다는 것을 알려 주는 장치가 없었고, target group은 예전 IP를 그대로 들고 있게 됩니다.
+ALB 방식을 시험 단계에서 계속 쓰는 구성으로 옮기려고 하자 다른 문제가 보였습니다. ALB target group에는 목적지를 **IP로** 등록합니다. 그런데 목적지 서비스는 도메인으로 운영되고, 그 도메인이 가리키는 IP는 언제든 바뀔 수 있습니다. 목적지 도메인은 Route 53처럼 제가 관리하는 DNS에 있지 않아서 IP가 바뀌었다는 것을 알려 주는 장치가 없었고 target group은 예전 IP를 그대로 들고 있게 됩니다.
 
 이 문제는 내부 VPC 서비스 쪽에서도 같았습니다. NLB 뒤에 다른 ALB를 IP로 등록한 경우, 그 ALB의 노드 IP가 바뀌면 target이 낡습니다. 이때 NCC의 endpoint 상태는 여전히 `ESTABLISHED`로 보이기 때문에, 연결 설정은 정상인데 요청은 timeout이 나는 상황이 생깁니다.
 
@@ -124,7 +124,7 @@ DNS 조회 위치도 고려해야 했습니다. Serverless에서 목적지 도�
 
 ### 동기화 규칙
 
-Lambda를 EventBridge로 10분마다 실행해 목적지 도메인을 조회하고 target group을 맞추도록 했습니다. 잘못 동기화하면 멀쩡한 연결을 끊을 수 있어서, 넣는 것보다 빼는 것을 더 조심스럽게 설계했습니다.
+Lambda를 EventBridge로 10분마다 실행해 목적지 도메인을 조회하고 target group을 맞추도록 했습니다. 잘못 동기화하면 멀쩡한 연결을 끊을 수 있어서 넣는 것보다 빼는 것을 더 조심스럽게 설계했습니다.
 
 <figure class="visual-diagram visual-wide">
   <img src="{{ '/assets/img/posts/serverless-internal-network-case/fig4-lambda-target-sync.png' | relative_url }}" alt="EventBridge와 Lambda가 사내 DNS를 조회해 ALB target group을 동기화하는 구조" width="1460" height="660">
@@ -189,7 +189,7 @@ Private Preview라서 Databricks 담당자를 통해 신청만 하고 직접 구
 
 ## 정리
 
-"Serverless에서 내부 서비스에 어떻게 닿게 하나"라는 질문에 답을 네 번 고쳤고, 다섯 번째 후보는 검토 단계에 있습니다. 돌아보면 단계마다 판단 기준이 하나씩 늘었습니다.
+"Serverless에서 내부 서비스에 어떻게 닿게 하나"라는 질문에 답을 네 번 고쳤고 다섯 번째 후보는 검토 단계에 있습니다. 돌아보면 단계마다 판단 기준이 하나씩 늘었습니다.
 
 | 단계 | 기준 |
 |---|---|
@@ -201,13 +201,13 @@ Private Preview라서 Databricks 담당자를 통해 신청만 하고 직접 구
 
 비슷한 연결을 다시 만든다면 다음 순서로 확인하겠습니다.
 
-1. 연결할 서비스가 앞으로 몇 개까지 늘어날지, 같은 포트를 쓰는지 먼저 봅니다. NLB만으로 충분한지 여기서 갈립니다.
+1. 연결할 서비스가 앞으로 몇 개까지 늘어날지, 같은 포트를 쓰는지 먼저 봅니다. NLB만으로 충분한지는 이 답에 달려 있습니다.
 2. 직접 만든 부품을 다른 사람이 이어받을 수 있는지 봅니다. 동작하는 것과 운영할 수 있는 것은 다릅니다.
 3. target을 IP로 등록한다면 그 IP가 언제 바뀌는지, 바뀌면 누가 알아채는지 정합니다.
 4. endpoint 상태가 아니라 Serverless에서 실제로 보낸 요청의 응답으로 완료를 판단합니다.
 5. 새 관리형 기능이 나오면 다시 비교하되, 연결이 넓어지는 기능일수록 보안 검토를 먼저 받습니다.
 
-네트워크로 연결되는 것과 그 연결이 허용되는 것은 별개입니다. 사내망까지 이어지는 연결은 개발 환경에서 시험한 뒤 검토를 거쳐 제거했고, 이 경험 때문에 PNG도 구축보다 검토를 먼저 하기로 했습니다.
+네트워크로 연결되는 것과 그 연결이 허용되는 것은 별개입니다. 사내망까지 이어지는 연결은 개발 환경에서 시험한 뒤 검토를 거쳐 제거했고 이 경험 때문에 PNG도 구축보다 검토를 먼저 하기로 했습니다.
 
 ## 참고자료
 
