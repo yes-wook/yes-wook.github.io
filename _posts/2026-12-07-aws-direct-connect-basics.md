@@ -11,7 +11,7 @@ comments: true
 
 ## 들어가며
 
-요즘 인프라를 직접 다룰 일이 많아졌고, 최근에는 VPC를 새로 만들게 됐습니다. 새 VPC도 사내망과 연결해야 합니다.
+요즘 인프라를 직접 다룰 일이 많아졌고, 최근에는 VPC를 새로 만들고 사내망에 신규로 연결도 하게 됐습니다.
 
 예전에 VPC에서 사내망에 접속해야 했을 때는 라우트 테이블에 사내 대역을 추가하자 연결이 됐습니다. 기존 구성에 Direct Connect가 있어서 그걸로 연결됐다는 정도만 알고 있었습니다. 그때는 정신없이 일을 처리하던 때라 원리를 짚고 넘어가지 못했습니다. 연결되는 것만 확인하고 다음 일로 넘어갔습니다.
 
@@ -49,7 +49,7 @@ VIF는 뒤에 무엇이 붙느냐에 따라 세 종류로 나뉩니다. [VIF 문
 | Transit VIF | Transit Gateway에 연결된 VPC | DXGW(TGW와 연결됨)     |
 | Public VIF  | S3 같은 AWS 퍼블릭 서비스    | 없음(public IP로 접근) |
 
-사내망과 VPC를 private IP로 잇는 경우라면 Private VIF나 Transit VIF를 보게 됩니다. 제가 본 환경은 Private VIF였습니다.
+사내망과 VPC를 private IP로 잇는 경우라면 Private VIF나 Transit VIF를 보게 됩니다. 이 글에서는 Private VIF를 기준으로 합니다.
 
 ## 2) VGW와 DXGW: AWS 쪽 관문
 
@@ -61,11 +61,11 @@ VIF는 뒤에 무엇이 붙느냐에 따라 세 종류로 나뉩니다. [VIF 문
 
 라우트 테이블의 Routes 탭에서는 Route Origin 열도 함께 보면 좋습니다. 직접 넣은 경로는 `CreateRoute`, 전파된 경로는 `EnableVgwRoutePropagation`으로 표시됩니다. 아래는 콘솔 화면을 가상 값으로 다시 정리한 것입니다.
 
-| Destination | Target | Propagated | Route Origin | 비고 |
-|---|---|---|---|---|
-| `10.42.8.0/24` | local | No | `CreateRouteTable` | VPC 자신의 대역 |
-| `10.10.1.0/24` | `vgw-...` | No | `CreateRoute` | 직접 추가한 사내 서버 대역 |
-| `10.0.0.0/8` | `vgw-...` | Yes | `EnableVgwRoutePropagation` | propagation을 켠 테이블에서 보이는 경로 |
+| Destination    | Target    | Propagated | Route Origin                | 비고                                    |
+| -------------- | --------- | ---------- | --------------------------- | --------------------------------------- |
+| `10.42.8.0/24` | local     | No         | `CreateRouteTable`          | VPC 자신의 대역                         |
+| `10.10.1.0/24` | `vgw-...` | No         | `CreateRoute`               | 직접 추가한 사내 서버 대역              |
+| `10.0.0.0/8`   | `vgw-...` | Yes        | `EnableVgwRoutePropagation` | propagation을 켠 테이블에서 보이는 경로 |
 
 ### propagation을 꺼 둔 테이블도 있습니다
 
@@ -73,11 +73,11 @@ VIF는 뒤에 무엇이 붙느냐에 따라 세 종류로 나뉩니다. [VIF 문
 
 두 방식 모두 통신에는 문제가 없습니다. 라우트 테이블은 "이 대역을 VGW로 보낸다"까지만 정하고, 그 경로를 직접 넣었는지 전파로 받았는지에 따라 VGW 뒤의 동작이 달라지지 않습니다. 차이는 관리 방식에 있습니다.
 
-| | propagation 켬 | propagation 끔 |
-|---|---|---|
-| 경로 관리 | 사내 광고가 바뀌면 자동으로 반영됩니다 | 새 대역이 생길 때마다 직접 추가해야 합니다 |
-| 범위 | 사내가 광고한 `10.0.0.0/8` 같은 넓은 대역이 통째로 들어옵니다 | 필요한 대역만 골라서 VGW로 보냅니다 |
-| 흔한 실수 | 의도보다 넓게 열립니다 | 대역을 빠뜨려 연결되지 않습니다 |
+|           | propagation 켬                                                | propagation 끔                             |
+| --------- | ------------------------------------------------------------- | ------------------------------------------ |
+| 경로 관리 | 사내 광고가 바뀌면 자동으로 반영됩니다                        | 새 대역이 생길 때마다 직접 추가해야 합니다 |
+| 범위      | 사내가 광고한 `10.0.0.0/8` 같은 넓은 대역이 통째로 들어옵니다 | 필요한 대역만 골라서 VGW로 보냅니다        |
+| 흔한 실수 | 의도보다 넓게 열립니다                                        | 대역을 빠뜨려 연결되지 않습니다            |
 
 Private VIF를 VGW에 바로 붙일 수도 있습니다. 이 경우 VIF 하나가 VPC 하나만 담당하므로 VPC가 늘어날 때마다 VIF도 늘려야 합니다.
 
@@ -85,7 +85,7 @@ Private VIF를 VGW에 바로 붙일 수도 있습니다. 이 경우 VIF 하나�
 
 **DXGW(Direct Connect Gateway)**는 이 문제를 풀어 줍니다. VIF를 DXGW에 붙이고 DXGW에 여러 VGW를 연결(association)하면 VIF 하나로 여러 VPC에 접근할 수 있습니다. DXGW는 글로벌 리소스라서 다른 리전, 다른 계정의 VGW도 연결할 수 있습니다. [DXGW 문서](https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways-intro.html)
 
-<figure class="visual-diagram">
+<figure class="visual-diagram visual-wide">
   <img src="{{ '/assets/img/posts/aws-direct-connect-basics/dxgw-attachments.png' | relative_url }}" alt="DXGW의 Attachments 탭" width="1460" height="236">
   <figcaption>그림 1. DXGW의 Attachments 탭입니다. Private VIF 2개가 같은 DXGW에 붙어 있습니다. VIF ID와 계정은 가렸습니다.</figcaption>
 </figure>
@@ -112,12 +112,12 @@ VIF 상세 화면에는 이 광고가 두 방향으로 나옵니다.
 | Accepted   | 사내 → AWS (AWS가 받은 경로) | `10.0.0.0/8`                   |
 | Advertised | AWS → 사내 (AWS가 보낸 경로) | `10.42.8.0/24`, `10.42.9.0/24` |
 
-<figure class="visual-diagram">
+<figure class="visual-diagram visual-wide">
   <img src="{{ '/assets/img/posts/aws-direct-connect-basics/vif-accepted-routes.png' | relative_url }}" alt="VIF 상세 화면의 Accepted Routes 탭" width="1460" height="338">
   <figcaption>그림 2. Private VIF의 Accepted Routes 탭입니다. 사내에서 받은 경로 가운데 첫 줄이 <code>10.0.0.0/8</code>이고, 나머지 경로와 사내 쪽 ASN은 가렸습니다.</figcaption>
 </figure>
 
-<figure class="visual-diagram">
+<figure class="visual-diagram visual-wide">
   <img src="{{ '/assets/img/posts/aws-direct-connect-basics/vif-advertised-routes.png' | relative_url }}" alt="VIF 상세 화면의 Advertised Routes 탭" width="1458" height="464">
   <figcaption>그림 3. 같은 VIF의 Advertised Routes 탭입니다. 사내로 보낸 경로 8개는 DXGW에 연결된 VPC 8개의 CIDR이며, 실제 대역은 가렸습니다. AS path의 64512는 AWS 쪽 ASN입니다.</figcaption>
 </figure>
@@ -135,7 +135,7 @@ VIF 상세 화면에는 이 광고가 두 방향으로 나옵니다.
 
 AWS가 사내로 무엇을 광고할지는 DXGW 연결의 **allowed prefixes**가 결정합니다. VGW 연결에서는 이 값이 필터로 동작합니다. allowed prefixes가 VPC CIDR과 같거나 더 넓으면 VPC CIDR이 광고되고 더 좁으면 아무것도 광고되지 않습니다. VGW 방식이라면 Advertised 목록을 "DXGW에 연결된 VPC들의 CIDR"로 읽으면 됩니다. [Allowed prefixes](https://docs.aws.amazon.com/directconnect/latest/UserGuide/allowed-to-prefixes.html)
 
-<figure class="visual-diagram">
+<figure class="visual-diagram visual-wide">
   <img src="{{ '/assets/img/posts/aws-direct-connect-basics/dxgw-gateway-associations.png' | relative_url }}" alt="DXGW의 Gateway associations 탭" width="1459" height="450">
   <figcaption>그림 4. DXGW 하나에 여러 리전의 VGW 8개가 연결된 화면입니다. VGW 방식이므로 연결마다 Allowed prefixes가 해당 VPC CIDR이고, 이 값이 앞의 Advertised Routes 8개가 됩니다. ID·계정·대역과 서울 외 리전은 가렸습니다.</figcaption>
 </figure>
@@ -149,7 +149,7 @@ VPC-A의 라우트 테이블에 다음 두 경로가 있다고 가정합니다.
 | `10.42.8.0/24` | local | VPC-A 자신         |
 | `10.0.0.0/8`   | VGW-A | 사내 광고가 전파됨 |
 
-VPC-A에서 사내 서버 `10.10.1.5`로 보내는 트래픽은 `10.0.0.0/8`에 해당하므로 VGW-A로 나가고, Private VIF를 지나 사내 라우터로 갑니다. 사내 라우터는 Advertised로 받은 `10.42.8.0/24` 경로를 따라 응답을 VPC-A로 돌려보냅니다. 갈 때는 VPC 라우트 테이블의 경로가, 돌아올 때는 사내로 광고된 VPC 대역이 있어야 통신이 됩니다.
+VPC-A에서 사내 서버 `10.10.1.5`로 보내는 트래픽은 `10.0.0.0/8`에 해당하므로 VGW-A로 나가고, Private VIF를 지나 사내 라우터로 갑니다. 사내 라우터는 Advertised로 받은 `10.42.8.0/24` 경로를 따라 응답을 VPC-A로 돌려보냅니다. 갈 때는 라우트 테이블의 경로가, 돌아올 때는 사내로 광고된 VPC 대역이 있어야 통신이 됩니다.
 
 ## 덧붙여: 다른 리전의 VPC끼리도 통신됐던 이유
 
