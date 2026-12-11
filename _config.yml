@@ -30,6 +30,13 @@ avatar: "/img/profile.jpg"
 
 toc: true
 
+analytics:
+  goatcounter:
+    id: yes-wook # https://yes-wook.goatcounter.com
+
+pageviews:
+  provider: goatcounter
+
 comments:
   provider: giscus
   giscus:
