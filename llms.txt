@@ -1,0 +1,30 @@
+# Yes, Wook
+
+> 데이터 플랫폼 엔지니어 김정욱(Data Platform Engineer, Seoul)의 기술 블로그입니다. Databricks·Delta Lake·Spark·AWS 기반 Lakehouse를 운영하며 얻은 기술 판단과 측정 결과를 익명화해 기록합니다. 실무 사례 글은 실제 운영 환경에서 직접 측정한 비율·추세와 그에 따른 운영 결정을 담고 있으며, 개념 노트는 공식 문서와 가상 예시로 개념을 정리합니다.
+
+- 저자: 김정욱 — https://yes-wook.github.io/about/ · https://www.linkedin.com/in/yeswook/ · https://github.com/yes-wook
+- 주요 주제: Delta Lake 테이블 레이아웃·최적화(OPTIMIZE, Deletion Vector, Bloom Filter), Databricks 플랫폼 운영(Serverless 네트워크, Predictive Optimization), AWS S3·네트워크, 데이터 모델링
+- 수치는 회사·환경을 식별할 수 없도록 비율·범주로 표현했습니다. 실무 사례의 측정값은 글에 적힌 조건(대상 테이블 수, 기간, 비교 시점)에서만 유효합니다.
+
+## 실무 사례
+
+- [S3 버킷 안을 들여다보는 법 — S3 Inventory로 객체 단위 관측하기](https://yes-wook.github.io/posts/s3-inventory-object-level-observability/): CloudWatch·Storage Lens·LIST·S3 Inventory·S3 Metadata를 관측 해상도로 비교하고, S3 Inventory를 Databricks 테이블로 적재해 Delta 테이블마다 S3 실제 용량과 Delta 테이블 용량을 매일 비교하는 환경을 만든 사례
+- [서버리스에서 내부 서비스까지 — NLB, Proxy, ALB, Lambda를 거쳐 PNG를 만나기까지](https://yes-wook.github.io/posts/serverless-internal-network-case/): Databricks Serverless에서 내부 서비스로 나가는 연결을 NCC·PrivateLink·NLB, Proxy, ALB Host rule, Lambda target 동기화로 바꿔 가며 확장성과 운영 부담을 비교하고 Private Network Gateway를 검토한 사례
+- [Delta Lake Bloom Filter: 적용보다 제거가 나았던 이유](https://yes-wook.github.io/posts/delta-bloom-filter-lifecycle/): 대용량 로그 테이블에 Bloom Filter를 적용했다가 재검증 후 제거하기까지의 측정과 판단
+- [CAST가 터졌다! Spark 4.0 업그레이드 후 생긴 문제와 해결법](https://yes-wook.github.io/posts/spark-4-try-cast/): Spark 4.0 업그레이드 뒤 CAST 동작 변화로 생긴 문제와 해결
+
+## 개념 노트
+
+- [AWS 내부망 연결 개념 정리 — VIF, VGW, DXGW로 VPC와 사내망 잇기](https://yes-wook.github.io/posts/aws-direct-connect-basics/): Direct Connect의 Connection·VIF·VGW·DXGW 구성과 BGP 경로 광고·라우트 테이블
+- [Medallion 아키텍처에 대한 오해 (차원모델과 비교)](https://yes-wook.github.io/posts/medallion-dimensional-model/): Medallion 레이어와 차원모델 grain 비교, Gold에 상세 팩트가 있는 이유
+- [팩트테이블 개념 다시 잡기 — Grain과 Fact/Dimension](https://yes-wook.github.io/posts/fact-table-grain-dimensions/): Grain, Fact/Dimension, 팩트 유형과 가산성
+- [Delta Table 최적화: Optimize, Reorg, Z-Order, Bloom Filter, Liquid Clustering](https://yes-wook.github.io/posts/delta-table-optimization/): Delta 테이블 최적화 기법 비교
+- [Delta Table의 Deletion Vector: 효율적인 삭제와 운영 전략](https://yes-wook.github.io/posts/delta-deletion-vector/): Deletion Vector의 동작과 운영 전략
+- [Parquet와 Delta Table: 배경과 아키텍처 이해하기](https://yes-wook.github.io/posts/parquet-delta-architecture/): Parquet와 Delta Table의 배경과 구조
+
+## 전체 목록
+
+- [실무 사례](https://yes-wook.github.io/cases/)
+- [개념 노트](https://yes-wook.github.io/notes/)
+- [아카이브](https://yes-wook.github.io/archives/)
+- [sitemap](https://yes-wook.github.io/sitemap.xml)
