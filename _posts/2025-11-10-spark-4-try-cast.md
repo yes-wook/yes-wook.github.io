@@ -40,4 +40,16 @@ WHERE NULLIF(TRIM(raw_time), '') IS NOT NULL
   AND TRY_CAST(raw_time AS TIMESTAMP) IS NULL;
 ```
 
+## 어떤 값을 버려도 되는가?
+
+예를 들어 주문 시각으로 일별 매출을 집계한다면 날짜 변환에 실패한 행은 날짜별 집계에서 빠질 수 있습니다. 배치는 성공해도 합계가 어긋나는 겁니다. 반대로 선택 입력인 메모의 수정 시각이라면 NULL로 두고 원문을 보관해도 충분할 수 있습니다.
+
+| 입력 예시 | 빈 값만 허용하는 CAST | TRY_CAST | 확인할 내용 |
+|---|---|---|---|
+| `2025-01-15 09:00:00` | 정상 변환 | 정상 변환 | 기대한 시각으로 읽히는가 |
+| 공백 | NULL | NULL | 비어 있어도 되는 필드인가 |
+| `2025-02-30` | ANSI 모드에서 오류 | NULL | 원본 값을 따로 확인할 수 있는가 |
+
+저라면 업그레이드 전에 같은 샘플로 기존 결과와 새 결과를 비교합니다. 특히 **입력부터 NULL인 행**, **비어 있는 문자열**, **값은 있지만 변환에 실패한 행**을 분리합니다. 이 셋을 한꺼번에 NULL 비율로 보면 어느 단계에서 문제가 생겼는지 찾기가 어렵습니다.
+
 [Databricks ANSI_MODE 문서](https://docs.databricks.com/aws/en/sql/language-manual/parameters/ansi_mode)

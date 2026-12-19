@@ -96,4 +96,18 @@ tables/
 
 <p>이 그림은 삭제 데이터의 물리적 정리 절차를 설명하며, 모든 테이블에 정기적인 REORG 실행을 권장하는 것은 아닙니다.</p>
 
-<h3>5. 운영 전략</h3><p>실제 운영 환경에서 DV를 관리하려면 다음이 필요합니다.</p><ol><li><strong>DV 모니터링</strong></li></ol><ul><li>DESCRIBE DETAIL로 DV 사용 여부 확인</li><li>일정 기준 이상이면 정리 작업 수행</li></ul><p><strong>2. Reorg / Optimize</strong></p><ul><li>DV가 많은 파일은 강제 재작성(Reorg)</li><li>Optimize(Z-Order, Bin-Packing)로 병합 및 정렬</li></ul><p><strong>3. Vacuum 실행</strong></p><ul><li>참조되지 않는 파일을 물리적으로 삭제</li><li>Retention 기간을 운영 정책에 맞게 조정</li></ul><p><strong>4. 스토리지 모니터링</strong></p><ul><li>DV만으로는 스토리지 용량이 바로 줄지 않음</li><li>Optimize &amp; Vacuum 후에야 실제 반영</li></ul><h3>6. 마무리</h3><p>Deletion Vector는 Delta Table이 대규모 분산 환경에서<br><strong>효율적인 삭제와 업데이트</strong>를 가능하게 하는 핵심 기술입니다.</p><p>하지만 DV가 쌓이기만 하면 성능이 떨어지므로,<br><strong>Reorg, Optimize, Vacuum</strong>과 함께 관리해야 합니다.</p><p>다음 글에서는 Delta Table의 <strong>Optimize 전략<br></strong>(Bin-Packing, Z-Order, Reorg, Vacuum)을 구체적으로 다루겠습니다.</p><h3>참고자료</h3><ul><li><a href="https://delta.io/blog/2023-07-05-deletion-vectors/">Delta Lake Deletion Vectors 공식 블로그</a></li><li><a href="https://docs.databricks.com/en/delta/deletion-vectors.html">Databricks Documentation: Deletion Vectors</a></li></ul><h4>💡 운영 인사이트</h4><p>주기적으로 데이터를 삭제하는 테이블에서는 다음 사항을 고려할 수 있습니다.</p><blockquote><strong>(1) DV와 스토리지 용량<br> — </strong>DV가 누적돼도 S3의 실제 사용량은 바로 줄지 않습니다.<br> — 새로운 파일이 생성되어, 참조가 교체돼야 Vacuum 대상이 됩니다.<br> — 따라서 DV 모니터링 + Optimize/Vacuum 조합이 핵심입니다.</blockquote><blockquote><strong>(2) Optimize 전략<br> — </strong>Optimize를 전체 기간에 걸기보다, 변경이 집중된 기간으로 범위를 좁혀 병합 비용과 효과를 비교할 수 있습니다.</blockquote><blockquote><strong>(3) DV 개수 모니터링<br> — </strong>DESCRIBE DETAIL &lt;table&gt;로 DV 개수를 확인할 수 있습니다.<br> — DV가 일정 기준 이상 쌓이면 Reorg나 Optimize를 트리거하는 자동화를 두는 것도 고려해볼만 한 것 같습니다.</blockquote>
+<h3>5. 운영 전략</h3><p>실제 운영 환경에서 DV를 관리하려면 다음이 필요합니다.</p><ol><li><strong>DV 모니터링</strong></li></ol><ul><li>DESCRIBE DETAIL로 DV 사용 여부 확인</li><li>일정 기준 이상이면 정리 작업 수행</li></ul><p><strong>2. Reorg / Optimize</strong></p><ul><li>DV가 많은 파일은 강제 재작성(Reorg)</li><li>Optimize(Z-Order, Bin-Packing)로 병합 및 정렬</li></ul><p><strong>3. Vacuum 실행</strong></p><ul><li>참조되지 않는 파일을 물리적으로 삭제</li><li>Retention 기간을 운영 정책에 맞게 조정</li></ul><p><strong>4. 스토리지 모니터링</strong></p><ul><li>DV만으로는 스토리지 용량이 바로 줄지 않음</li><li>Optimize &amp; Vacuum 후에야 실제 반영</li></ul><h3>6. 마무리</h3><p>Deletion Vector는 Delta Table이 대규모 분산 환경에서<br><strong>효율적인 삭제와 업데이트</strong>를 가능하게 하는 핵심 기술입니다.</p><p>하지만 DV가 쌓이기만 하면 성능이 떨어지므로,<br><strong>Reorg, Optimize, Vacuum</strong>과 함께 관리해야 합니다.</p><p>다음 글에서는 Delta Table의 <strong>Optimize 전략<br></strong>(Bin-Packing, Z-Order, Reorg, Vacuum)을 구체적으로 다루겠습니다.</p><h3>참고자료</h3><ul><li><a href="https://delta.io/blog/2023-07-05-deletion-vectors/">Delta Lake Deletion Vectors 공식 블로그</a></li><li><a href="https://docs.databricks.com/en/delta/deletion-vectors.html">Databricks Documentation: Deletion Vectors</a></li></ul><h4>💡 운영 인사이트</h4><p>주기적으로 데이터를 삭제하는 테이블에서는 다음 사항을 고려할 수 있습니다.</p><blockquote><strong>(1) DV와 스토리지 용량<br> — </strong>DV가 누적돼도 S3의 실제 사용량은 바로 줄지 않습니다.<br> — 새로운 파일이 생성되어, 참조가 교체돼야 Vacuum 대상이 됩니다.<br> — 따라서 DV 모니터링 + Optimize/Vacuum 조합이 핵심입니다.</blockquote><blockquote><strong>(2) Optimize 전략<br> — </strong>Optimize를 전체 기간에 걸기보다, 변경이 집중된 기간으로 범위를 좁혀 병합 비용과 효과를 비교할 수 있습니다.</blockquote>
+
+### 삭제는 빨라졌는데 읽기가 느려진다면
+
+삭제 대상이 여러 파일에 조금씩 흩어져 있다면 매번 원본 파일을 다시 쓰는 비용이 큽니다. DV를 사용하면 그 비용을 미룰 수 있습니다. 대신 이후 조회에서는 어떤 행을 제외할지 확인해야 합니다.
+
+그래서 삭제 작업만 재면 판단이 한쪽으로 기울기 쉽습니다. 같은 데이터에서 삭제 직후의 조회, 파일 정리 뒤의 조회, 정리 작업 자체의 비용까지 비교하는 편이 좋습니다.
+
+| 먼저 보이는 증상 | 확인할 지표 | 다음 선택지 |
+|---|---|---|
+| DELETE가 오래 걸림 | 대상 탐색과 파일 재작성에 걸린 시간 | 탐색이 길면 조건과 파일 배치부터 검토 |
+| 삭제 이후 반복 조회가 느려짐 | 같은 쿼리의 스캔 시간과 읽은 파일 수 | 변경이 많은 범위에서 재작성 전후 비교 |
+| 조회 결과는 줄었는데 저장량은 그대로 | 이전 파일의 참조 여부와 보존 기간 | [S3 객체 목록과 테이블 크기 비교](/posts/s3-inventory-object-level-observability/) |
+
+삭제가 잦아도 다시 읽을 일이 거의 없는 데이터와, 작은 변경 뒤에도 자주 조회하는 데이터는 정리 비용을 회수할 기회가 다릅니다. DV 개수만으로 일괄 실행 기준을 정하기 어려운 이유입니다.

@@ -123,4 +123,18 @@ part-00110.parquet (현행만 유지)
 +------------------+--------------------------+-------------+--------------------------+--------------------+
 ```
 
-<h3>마무리</h3><p>Delta Lake는 단순히 데이터를 저장하는 레이어가 아니라, <strong>운영 전략을 어떻게 짜느냐에 따라 비용·성능·유연성이 크게 달라지는 관리 레이어</strong>입니다.</p><ul><li><strong>쿼리 성능이 문제면 → Optimize + Z-Order</strong></li><li><strong>삭제/갱신이 많은 테이블은 → Reorg 주기 관리</strong></li><li><strong><s>사용자 ID·디바이스 ID 검색이 많으면 → Bloom Filter</s></strong> (deprecated, Predictive I/O 검토 권장)</li><li><strong>새로운 데이터 모델링이라면 → Liquid Clustering 고려</strong></li><li><strong>스토리지 절감이 필요하다면 → Vacuum 주기 설계</strong></li></ul><p>즉, 모든 기능을 “무조건 다 돌린다”가 아니라, <strong>테이블 특성과 워크로드에 맞는 조합</strong>이 핵심입니다.</p><p>대용량 로그 테이블이라면 파일 크기와 DV 누적 상태를 관찰하면서 OPTIMIZE와 REORG의 실행 범위를 조절할 수 있습니다.</p><p>참고:</p><ul><li><a href="https://delta.io/blog/liquid-clustering/">Delta Lake Liquid Clustering</a></li><li><a href="https://docs.databricks.com/aws/en/delta/data-skipping">Data skipping for Delta Lake | Databricks on AWS</a></li></ul><p><a href="https://docs.databricks.com/aws/en/delta/clustering">https://docs.databricks.com/aws/en/delta/clustering</a></p>
+<h3>마무리</h3><p>Delta Lake는 단순히 데이터를 저장하는 레이어가 아니라, <strong>운영 전략을 어떻게 짜느냐에 따라 비용·성능·유연성이 크게 달라지는 관리 레이어</strong>입니다.</p><ul><li><strong>쿼리 성능이 문제면 → Optimize + Z-Order</strong></li><li><strong>삭제/갱신이 많은 테이블은 → Reorg 주기 관리</strong></li><li><strong><s>사용자 ID·디바이스 ID 검색이 많으면 → Bloom Filter</s></strong> (deprecated, Predictive I/O 검토 권장)</li><li><strong>새로운 데이터 모델링이라면 → Liquid Clustering 고려</strong></li><li><strong>스토리지 절감이 필요하다면 → Vacuum 주기 설계</strong></li></ul><p>즉, 모든 기능을 “무조건 다 돌린다”가 아니라, <strong>테이블 특성과 워크로드에 맞는 조합</strong>이 핵심입니다.</p><p>대용량 로그 테이블이라면 파일 크기와 DV 누적 상태를 관찰하면서 OPTIMIZE와 REORG의 실행 범위를 조절할 수 있습니다.</p> 
+
+### 같은 로그 테이블에서도 선택이 달라지는 경우
+
+새 데이터는 계속 들어오고, 일부 행은 수정되며, 조회는 최근 구간에 몰린다고 가정해 보겠습니다. 이때 모든 최적화를 한꺼번에 적용하면 어떤 작업이 효과를 냈는지 알기 어렵습니다.
+
+| 질문 | 먼저 비교할 것 | 선택을 바꿀 조건 |
+|---|---|---|
+| 작은 파일이 너무 많은가? | 최근 구간 OPTIMIZE 전후의 파일 수와 스캔 시간 | 적재 직후 다시 잘게 쪼개진다면 쓰기 방식도 점검 |
+| 특정 키로 찾을 때 많이 읽는가? | 같은 조건에서 정렬 전후에 읽는 바이트 | 재정렬 비용이 반복 조회에서 절약한 비용보다 크면 범위 축소 |
+| 삭제한 행이 파일에 계속 남아 있는가? | 변경이 집중된 구간의 REORG 비용과 정리 후 읽기 시간 | 물리적인 정리가 목적이라면 이전 파일 보존 기간까지 확인 |
+
+예를 들어 최근 구간의 파일을 합친 뒤 파일 수는 크게 줄었는데 검색할 때 읽는 바이트가 그대로라면, 파일을 더 합치기 전에 검색 키가 얼마나 넓게 흩어져 있는지 살펴봅니다. [Bloom Filter 비교 테스트](/posts/delta-bloom-filter-lifecycle/)처럼 읽는 파일 수가 같아도 실행 경로에 따라 시간이 달라질 수 있습니다.
+
+<p>참고:</p><ul><li><a href="https://delta.io/blog/liquid-clustering/">Delta Lake Liquid Clustering</a></li><li><a href="https://docs.databricks.com/aws/en/delta/data-skipping">Data skipping for Delta Lake | Databricks on AWS</a></li></ul><p><a href="https://docs.databricks.com/aws/en/delta/clustering">https://docs.databricks.com/aws/en/delta/clustering</a></p>
