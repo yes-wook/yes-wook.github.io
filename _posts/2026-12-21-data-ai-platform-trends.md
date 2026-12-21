@@ -209,15 +209,15 @@ IBM 원문에서는 *Multi-Agent Architecture with IBM watsonx Orchestrate* 그�
 </details>
 
 <details markdown="1">
-<summary><strong>④ Iceberg를 지원한다는 말은 어디까지 같은 의미일까?</strong> · Databricks, Snowflake, AWS, Google Cloud</summary>
+<summary><strong>④ Iceberg를 지원한다는 말은 어디까지 같은 의미일까?</strong> · 7개 플랫폼 비교</summary>
 
 Snowflake가 [Iceberg v3를 정식 지원][23]한다는 소식을 보고 궁금해졌다. 그럼 다른 회사의 엔진으로도 같은 테이블을 읽고 수정할 수 있을까? 가려 둔 고객 전화번호는 거기서도 가려질까?
 
 확인할 게 세 가지였다. **테이블 포맷 버전, 외부 엔진이 할 수 있는 작업, 권한을 적용하는 경로.**
 
-#### 외부 Spark에서 주문 테이블에 새 행을 추가한다면?
+#### 외부 엔진에서 주문 테이블에 새 행을 추가한다면?
 
-2026년 12월 21일 기준. 각 사 공식 문서에서 대표 경로를 하나씩 골랐다. 아래 읽기·쓰기는 호환되는 클라이언트와 필요한 권한을 갖춘 경우다. v3의 모든 기능을 모든 엔진에서 쓸 수 있다는 뜻은 아니다.
+2026년 12월 21일 기준. 각 사 공식 문서에서 대표 경로를 하나씩 골랐다. 버전은 해당 경로에서 문서로 확인한 범위만 적었다. ‘미확인’은 미지원이라는 뜻이 아니다. 아래 읽기·쓰기는 호환되는 클라이언트와 필요한 권한을 갖춘 경우다. v3의 모든 기능을 모든 엔진에서 쓸 수 있다는 뜻은 아니다.
 
 | 플랫폼 | Iceberg 버전 | 외부 엔진에서 읽기·쓰기 |
 |---|---|---|
@@ -225,8 +225,13 @@ Snowflake가 [Iceberg v3를 정식 지원][23]한다는 소식을 보고 궁금�
 | Snowflake | [v2·v3][23]. v3는 2026년 5월 GA | [Horizon REST][25]에서 Snowflake 관리형 Iceberg v2·v3 모두 읽기·쓰기 가능 |
 | AWS | [S3 Tables v2·v3][26]. v3의 삭제 벡터, 행 계보, VARIANT 등 지원 | [S3 Tables REST][27]로 테이블 생성·조회·갱신 가능. 사용하는 엔진의 v3 기능 지원도 확인해야 함 |
 | Google Cloud | [Lakehouse 런타임 카탈로그][28] 기준 v2는 GA, v3는 Preview | [Iceberg REST][29]로 읽기·쓰기 가능. 카탈로그의 인증 방식에 따라 필요한 저장소 권한이 달라짐 |
+| Microsoft Fabric | [OneLake 예제][34]는 v2. 네이티브 v3 지원 범위는 미확인 | [OneLake REST][33]에서 네이티브 Iceberg는 생성·조회·커밋 가능. Delta를 Iceberg로 보이게 한 테이블과 바로 가기에는 이 경로로 커밋 불가 |
+| Palantir | [Foundry에서 v2·v3 읽기·쓰기][36] 지원 | [외부 클라이언트][37]에서 REST로 조회 가능. 쓰기는 클라이언트의 포맷 지원과 [테이블 쓰기 권한][38]을 별도로 확인 |
+| IBM | [watsonx.data SaaS의 Presto][39]에서 v3 기본값·행 계보 기능 확인 | [메타데이터 서비스][40]가 REST 명세 일부를 구현함. [IBM 커뮤니티 예제][41]에서 외부 Spark로 테이블 생성·INSERT 확인. 이 예제만으로 v3 쓰기까지 확인되지는 않음 |
 
 예를 들어 Databricks에서 같은 주문 테이블을 Delta와 Iceberg 양쪽에서 읽을 수 있게 해 뒀다고 하자. 외부 Spark에서 Iceberg로 조회가 잘돼도 그 경로로 새 주문을 넣을 수는 없다. **원본이 관리형 Iceberg인지, Iceberg로도 읽히는 Delta인지**에 따라 답이 달라진다.
+
+Microsoft도 비슷하다. OneLake에서 똑같이 Iceberg로 보여도 원본이 Delta라면 위 경로로는 주문을 추가할 수 없다. 참고로 [Azure Databricks][35]는 위 표의 Databricks처럼 Unity Catalog를 쓰므로 Fabric의 OneLake와 구분해서 보면 된다.
 
 #### 기존에 가려 둔 전화번호는 어떻게 될까?
 
@@ -234,6 +239,9 @@ Snowflake가 [Iceberg v3를 정식 지원][23]한다는 소식을 보고 궁금�
 - **Snowflake** — [Snowflake Spark Connector를 쓰는 경로][30]에서는 행 접근 정책과 마스킹 정책을 적용할 수 있음. 일반 REST 연결도 같은 조건이라고 가정하면 안 됨.
 - **AWS** — [Glue Data Catalog와 Lake Formation을 연동한 경로][31]에서 행·열 단위 접근 제어를 지원함. 특정 열을 못 읽게 하는 것과 전화번호 일부만 가려 보여주는 건 구분해야 함.
 - **Google Cloud** — [BigQuery 권한 문서][32]에 따르면 보호된 테이블의 원본을 볼 권한이 없는 사용자가 REST 카탈로그에 저장소 임시 자격 증명을 요청하면 발급이 거절될 수 있음(403). [REST 설정 문서][29]에는 세부 권한 제어가 미지원으로 기재돼 있어 외부 엔진에서 마스킹 결과까지 받을 수 있다고 보긴 어려움.
+- **Microsoft Fabric** — [OneLake 문서][33]는 OneLake 보안 정책을 적용해 행을 조회할 때 별도의 Table Read API를 안내함. Iceberg 메타데이터 조회와 구분해야 함.
+- **Palantir** — [Foundry의 읽기·쓰기 권한][38]과 외부 엔진에서 전화번호를 가려 주는지는 별개임. 외부 조회 시 마스킹 적용 범위는 미확인.
+- **IBM** — [외부 Spark 연동 예제][41]는 테이블 생성과 입력을 보여 줌. Presto에서 적용한 마스킹이 외부 Spark에도 적용되는지는 이 예제로 확인하기 어려움.
 
 내가 확인한다면 관리자 계정 대신 전화번호를 볼 수 없는 사용자로 같은 주문을 두 엔진에서 조회해 볼 것 같다. **값이 가려지는지, 조회가 막히는지, 혹시 원문이 보이는지**까지 봐야 하니까.
 
@@ -272,3 +280,12 @@ Snowflake가 [Iceberg v3를 정식 지원][23]한다는 소식을 보고 궁금�
 [30]: https://docs.snowflake.com/en/user-guide/tables-iceberg-query-using-external-query-engine-snowflake-horizon-enforce-access-policies
 [31]: https://docs.aws.amazon.com/lake-formation/latest/dg/create-s3-tables-catalog.html
 [32]: https://docs.cloud.google.com/lakehouse/docs/fine-grained-access-control
+[33]: https://learn.microsoft.com/en-us/fabric/onelake/table-apis/iceberg-table-apis-overview
+[34]: https://learn.microsoft.com/en-us/fabric/onelake/table-apis/iceberg-table-apis-get-started
+[35]: https://learn.microsoft.com/en-us/azure/databricks/external-access/iceberg
+[36]: https://www.palantir.com/docs/foundry/iceberg/versions
+[37]: https://www.palantir.com/docs/foundry/iceberg/overview
+[38]: https://www.palantir.com/docs/foundry/iceberg/permissions
+[39]: https://www.ibm.com/docs/en/watsonxdata/saas?topic=overview-whats-new-in-watsonxdata
+[40]: https://www.ibm.com/docs/en/watsonxdata/saas?topic=components-metadata-service
+[41]: https://community.ibm.com/community/user/blogs/hemant-marve/2025/05/19/connecting-apache-spark-to-watsonxdata-using-the-i
