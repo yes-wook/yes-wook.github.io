@@ -21,7 +21,11 @@ description: "Databricks부터 IBM까지, 일곱 회사의 데이터 플랫폼�
 
 업무상 Databricks를 주로 쓴다. 새 기능이 나올 때마다 ‘이제 이것도 여기서 되네’ 하다가 문득 옆 동네는 요즘 뭘 하고 있나 궁금해졌다.
 
-내가 기억하던 Databricks는 Spark로 대용량 데이터를 처리하는 곳이었고, Snowflake는 SQL로 데이터를 분석하는 클라우드 DW였다. 그런데 요즘은 양쪽 다 데이터 파이프라인을 만들고 대시보드를 보고 AI한테 매출도 물어볼 수 있다.
+내가 기억하던 Databricks는 Spark로 대용량 데이터를 처리하는 곳이었고, Snowflake는 SQL로 데이터를 분석하는 클라우드 DW였다.
+
+그런데 요즘은 [Databricks][24]와 [Snowflake][25] 양쪽에서 다 관리형 Iceberg 테이블을 만들고 데이터를 쓸 수 있다.
+
+AI한테 “지난달 신규 고객 매출이 얼마야?”라고 물어볼 수 있는 것도 비슷하다. 더 재밌는 건 ‘신규 고객’을 가입일로 따질지 첫 구매일로 따질지, 이런 업무 기준을 AI도 참고할 수 있게 양쪽 다 온톨로지까지 제공한다는 점이다. Databricks는 [Unity Ontology][9], Snowflake는 [Business Ontology](https://docs.snowflake.com/en/user-guide/snowflake-horizon/business-ontology)(현재 공개 프리뷰)라고 부른다.
 
 **이 둘이 유독 닮아가는 걸까? 다른 회사들도 다 이쪽으로 가고 있는 걸까?**
 
