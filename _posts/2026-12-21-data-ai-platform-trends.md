@@ -6,28 +6,47 @@ tags: [Databricks, Snowflake, Data Platform, AI]
 description: "Databricks부터 IBM까지, 일곱 회사의 데이터 플랫폼이 어디까지 비슷해졌고 무엇이 다른지 비교해 봤다."
 ---
 
-*Databricks부터 IBM까지, 2026년 데이터 플랫폼 동향 정리*
+맨날 Databricks만 쓰다가 옆 동네 Snowflake를 보니, 여기서 되는 건 저기서도 웬만하면 되더라. 이 둘만 그런가 싶어 일곱 회사를 찾아봤다.
 
-(개인 의견이 섞인 대략적인 정리라 부정확한 내용이 있을 수 있음.)
+**다들 현업이 직접 데이터를 쓰기 쉽게 만드는 쪽으로 가고 있음.** 다만 AI한테 매출을 물어보는 것부터 실제 주문을 변경하는 것까지, 어디에 힘을 주는지는 꽤 달랐다.
 
-## 먼저 요약하자면
+## 일곱 회사, 어디서 출발해 어디까지 왔나
 
-- 요즘 데이터 플랫폼을 보면 여기서 되는 기능은 저기서도 웬만하면 됨.
-- 주로 쓰는 데이터브릭스랑 옆 동네 스노우플레이크도 기능 목록만 보면 거의 도긴개긴임.
-- 내친김에 다른 회사들도 찾아봄. 현업이 직접 데이터를 찾아 쓰게 하려는 건 비슷한데, 어디까지 해 주는지는 꽤 다름.
-- 요즘은 한곳에 다 모으는 추세지만, 나중엔 AI 덕분에 다시 분야별로 잘하는 걸 골라 쓰게 될지도?
+<div role="list" aria-label="일곱 회사의 출발점과 확장 방향" style="margin:1rem 0;line-height:1.45">
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #ed553d;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>Databricks</strong> <small>· Spark</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">분산처리에서 앱용 운영 DB까지</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #219acd;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>Snowflake</strong> <small>· 클라우드 DW</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">SQL로 정의한 지표를 AI 질의에 활용</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #df9416;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>AWS</strong> <small>· 클라우드 인프라</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">직접 만든 에이전트를 실행할 환경 제공</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #7966d6;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>Google Cloud</strong> <small>· BigQuery</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">분석하던 곳에서 데이터에 바로 질문</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #12a274;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>Microsoft</strong> <small>· Power BI</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">기존 보고서의 지표를 AI 답변에 활용</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #818895;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>Palantir</strong> <small>· 현장 의사결정</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">주문 조회부터 재배정 같은 업무 실행까지</span>
+  </div>
+  <div role="listitem" style="display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;padding:.65rem .85rem;margin:.35rem 0;background:rgba(127,139,164,.09);border-left:5px solid #336bec;border-radius:0 .5rem .5rem 0;word-break:keep-all">
+    <span style="flex:1 1 15rem"><strong>IBM</strong> <small>· 기업 시스템 통합</small></span>
+    <span style="flex:2 1 19rem;font-size:.94em">여러 환경의 에이전트를 한곳에서 관리</span>
+  </div>
+</div>
 
-## 들어가며
+*2026. 12. 21. 기준. 각 사의 대표 사례를 골라 정리한 개인적인 해석이라 부정확한 부분이 있을 수 있음.*
 
-업무상 Databricks를 주로 쓴다. 새 기능이 나올 때마다 ‘이제 이것도 여기서 되네’ 하다가 문득 옆 동네는 요즘 뭘 하고 있나 궁금해졌다.
-
-내가 기억하던 Databricks는 Spark로 대용량 데이터를 처리하는 곳이었고, Snowflake는 SQL로 데이터를 분석하는 클라우드 DW였다. 그런데 요즘은 양쪽 다 데이터 파이프라인을 만들고 대시보드를 보고 AI한테 매출도 물어볼 수 있다.
-
-**이 둘이 유독 닮아가는 걸까? 다른 회사들도 다 이쪽으로 가고 있는 걸까?**
-
-## 1. 일곱 회사를 한 표에 모아 봄
-
-2026년 12월 21일 기준. 각 회사의 공개 자료에서 눈에 띈 기능을 골랐다. 마지막 열은 내가 읽고 느낀 차이점이다.
+<details markdown="1">
+<summary><strong>7개사 제품명과 공식 문서 보기</strong></summary>
 
 | 회사 | 출발점 | 데이터 관리·연결 | 업무 지식과 AI | 눈에 띈 점 |
 |---|---|---|---|---|
@@ -39,96 +58,44 @@ description: "Databricks부터 IBM까지, 일곱 회사의 데이터 플랫폼�
 | **Palantir** | 현장 의사결정 | Foundry, Ontology | AIP, [Ontology MCP][17] | 데이터를 조회한 뒤 허용된 업무까지 실행 |
 | **IBM** | 기업 시스템 통합 | [watsonx.data][4], Confluent | [watsonx Orchestrate][18], watsonx.governance | 여러 회사의 플랫폼에서 만든 에이전트를 한곳에서 관리 |
 
-Databricks와 Snowflake는 이제 파는 제품의 종류까지 꽤 겹친다. 반면 일곱 회사를 놓고 보면 ‘AI 에이전트를 지원한다’는 말 하나에도 꽤 다른 일이 담겨 있다.
+</details>
 
-## 2. 비슷해 보이는데 뭐가 다를까?
+## ‘AI 에이전트 지원’이 다 같은 말일까?
 
-### 같은 ‘에이전트 지원’도 하는 일이 다름
+물류팀에서 배송이 늦어지는 주문을 줄이고 싶다고 해보자.
 
-예를 들어 물류팀에서 배송 지연을 줄이려고 한다고 해보자.
+| 궁금한 것 | 눈에 띈 사례 |
+|---|---|
+| 어느 센터에서 많이 늦어졌지? | [BigQuery에 질문][15] |
+| 그 주문을 다른 센터로 넘길 수 있나? | [Palantir에서 허용된 작업 실행][17] |
+| 직접 만든 에이전트는 어디서 돌리지? | [AWS AgentCore][14] |
+| 팀마다 만든 에이전트를 한곳에서 보려면? | [IBM watsonx Orchestrate][18] |
 
-- **Databricks·Snowflake·Google Cloud·Microsoft** — “이번 주에 어느 센터에서 배송이 많이 늦어졌지?” 각자 관리하는 데이터를 자연어로 분석할 수 있음.
-- **Palantir** — 지연이 예상되는 주문을 다른 센터로 넘기는 작업까지 연결할 수 있음. 재배정 절차와 실행 권한은 미리 설정해야 함.
-- **AWS** — 이런 일을 하는 에이전트를 직접 개발했다면 AgentCore에서 실행할 수 있음.
-- **IBM** — 팀마다 다른 환경에서 에이전트를 만들었다면 Orchestrate로 찾아서 관리할 수 있음.
+## 내가 생각하는 셀프서비스
 
-같은 회사가 여러 역할을 맡을 수도 있다. 위 사례에서 현업이 바로 쓸 기능을 찾는 사람과 에이전트를 직접 만들어 운영할 사람이 눈여겨볼 제품은 다를 것 같다.
-
-### AI한테 매출을 물어보려면 일단 매출부터 정해야 함
-
-“지난달 매출이 얼마야?”라고 물어보면 SQL은 AI가 짜 줄 수 있다. 그런데 지난달에 주문하고 이번 달에 반품한 건 어느 달 매출에서 빼야 할까?
-
-- Databricks의 Metric Views와 Snowflake의 Semantic Views에는 매출 같은 지표의 계산 기준을 정의해 둘 수 있음.
-- AWS Context와 Google Cloud의 Knowledge Catalog는 업무 용어와 규칙을 데이터에 연결함.
-- Microsoft와 Palantir는 주문, 고객, 물류센터 같은 업무 대상과 그 관계까지 표현함.
-
-이런 기능이 좋아지면 매출 정의 회의도 좀 짧아질까? 여러 조직이 모이면 각자 쓰는 기준에 다 이유가 있어서, 전사 보고에 어느 숫자를 쓸지 정하는 데 한참 걸리던 기억이 난다.
-
-### 분석 플랫폼이 운영 DB까지 제공함
-
-이번에 제일 의외였던 건 Databricks와 Snowflake가 둘 다 PostgreSQL을 제공한다는 점이었다. 주문을 분석하던 곳에서 주문을 받는 앱의 DB까지 쓸 수 있게 된 셈이다.
-
-- **Databricks** — [Lakehouse//RT][8]로 Lakebase에 들어온 주문을 직접 분석할 수 있음. AWS 기준 Beta.
-- **Snowflake** — [미러링][5]을 켜면 주문 데이터의 분석용 사본을 자동으로 갱신해 줌. 2026년 10월 정식 출시.
-- **AWS·Microsoft** — [Aurora PostgreSQL에서 S3 Tables로][6], [HorizonDB에서 OneLake로][7] 복제하는 기능을 각각 제공함. 두 사례 모두 Preview.
-
-내가 주목한 건 주문 데이터를 분석 환경에 옮기는 파이프라인을 직접 개발하고 관리할 일이 줄어든다는 점이다. 실제로 도입한다면 방금 들어온 주문이 분석 화면에 언제 보이는지부터 확인할 것 같다.
-
-### 다른 엔진에서 읽을 수 있어도 권한은 따로 확인해야 함
-
-[Apache Iceberg][0]를 지원하는 곳도 많아졌다. Snowflake의 [외부 엔진 연동][1], AWS의 [S3 Tables][2], Google Cloud의 [BigLake][3]가 대표적이다.
-
-운영자 입장에서는 “다른 엔진에서도 읽을 수 있습니다”라는 말을 들으면 한 가지가 더 궁금하다. 기존에 가려 둔 고객 전화번호가 거기서도 가려질까? 테이블을 읽고 쓸 수 있는 범위와 접근 경로별로 적용되는 권한 정책은 각각 확인해야 한다.
-
-### 인수·합병으로 사업 영역도 넓어짐
-
-- [Fivetran과 dbt Labs][19] — 데이터 수집과 변환 도구를 만들던 두 회사가 합병함.
-- [IBM과 Confluent][20] — IBM이 실시간 데이터 스트리밍 기업 Confluent를 인수함.
-- [AWS와 DuckLabs][21] — AWS가 DuckDB 개발사 인수 계약을 발표함.
-
-## 3. 왜 다들 비슷한 방향으로 가고 있을까?
-
-찾아보다 보니 예전부터 데이터 쪽에서 참 많이 하던 얘기가 떠올랐다. 셀프서비스다.
-
-지난달 매출이 줄어서 대시보드를 열었다고 해보자. 지역별로는 볼 수 있는데 마침 궁금했던 건 신규 고객과 기존 고객 중 어느 쪽 매출이 줄었느냐다.
+지난달 매출이 줄어서 대시보드를 열었다고 해보자. 지역별로는 볼 수 있는데, 내가 궁금한 건 신규 고객과 기존 고객 중 어느 쪽 매출이 줄었느냐다.
 
 결국 데이터팀에 다시 물어봐야 한다. 대시보드는 이미 있는데 말이다.
 
-내가 생각하는 셀프서비스는 이럴 때 다음 질문도 직접 이어서 할 수 있는 환경이다. 뭘 더 봐야 할지는 그 일을 하는 사람이 더 잘 아는 경우가 많다.
+내가 생각하는 셀프서비스는 이럴 때 **다음 질문도 직접 이어서 할 수 있는 환경**이다. 다만 신규 고객을 가입일로 나눌지 첫 구매일로 나눌지는 여전히 정해야 한다. 이걸 정하는 회의도 AI 덕에 좀 짧아지려나.
 
-한곳에 기능이 모이는 게 반가운 이유는 입장마다 조금씩 다를 것 같다.
+## 그럼 다 한곳에서 쓰게 될까?
 
-- **현업** — 질문이 하나 더 생길 때마다 데이터팀에 요청하고 기다릴 일이 줄어듦.
-- **운영하는 사람** — 새 서비스마다 네트워크를 연결하고 권한을 따로 관리하는 수고를 덜 수 있음.
-- **플랫폼을 파는 회사** — 고객이 다른 제품을 알아보기 전에 일단 자사 기능부터 써볼 가능성이 높음.
+나는 가급적 지금 쓰는 플랫폼 안에서 해결하는 편이다. 어디에 뭐가 있는지 한눈에 보이고 개발하기도 쉬우니까. 그런데 하나씩 따져보면 의견이 갈릴 만하다.
 
-## 4. 그럼 다 한곳에서 쓰게 될까?
+- **운영 DB** — 고가용성 구성에 따라 RDS를 따로 둘 수도 있음.
+- **업무 자동화** — 연결할 서비스에 따라 n8n이 더 편할 수도 있음.
+- **생성형 AI** — 비용에 거버넌스, 관리 부담까지 생각하면 ‘굳이 여기서?’ 싶기도 함.
 
-나는 가급적 지금 쓰는 플랫폼 안에서 해결하는 편이다. 어디에 뭐가 있는지 한눈에 보이고 개발하기도 쉬웠으면 좋겠다. 일단 쓰기 편해야 사람들도 자주 쓴다.
+지금은 서로 부족했던 부분을 채워 가는 시기 같다. 웬만한 기능이 다 갖춰지고 나면 다시 각자 잘하는 분야에서 차이가 벌어지지 않을까?
 
-그런데 막상 하나씩 따져 보니 이건 의견이 꽤 갈릴 수 있겠더라.
+나부터도 AI가 서비스끼리 연결해 주고 하나를 바꿨을 때 어디까지 영향이 갈지 잘 짚어 준다면, 그때는 분야별로 마음에 드는 걸 골라 쓸 것 같다.
 
-- 운영 DB는 고가용성을 어떻게 구성할지에 따라 RDS를 따로 두는 게 나을 수도 있음.
-- 업무 자동화는 연동할 서비스에 따라 n8n으로 만드는 게 더 편할 수도 있음.
-- 생성형 AI는 비용에 거버넌스, 관리 부담까지 생각하면 ‘굳이 여기서 제공해야 하나?’ 싶기도 함.
-
-## 5. 그래서 다들 같은 방향으로 가고 있을까?
-
-처음 궁금했던 질문으로 돌아가 보면, 지금은 꽤 비슷한 방향으로 가고 있다고 생각한다. 데이터가 필요한 사람이 직접 찾아보고 그다음 일까지 처리할 수 있게 해 주려는 점에서 그렇다.
-
-다만 어디에 힘을 주는지는 여전히 좀 다르다. 같은 주문 데이터라도 누군가는 분석하기 쉽게 만드는 데서 출발했고, 누군가는 그 주문을 어느 물류센터로 보낼지 결정하는 일에서 출발했다. 지금은 서로 부족했던 부분을 채워 가는 중이고, 웬만한 기능이 다 갖춰지면 다시 각자 잘하던 분야에서 차이가 벌어지지 않을까 싶다.
-
-쓰다 보니 내가 한곳에 모아 쓰고 싶은 이유도 결국 여러 서비스를 연결하고, 하나를 고칠 때마다 어디까지 영향이 갈지 확인하는 게 번거로워서인 것 같다.
-
-아직은 AI한테 그 일까지 다 맡기긴 어려워 보인다. 그런데 나중에 AI가 그걸 잘하게 되면 어떨까? 그때는 나도 분야별로 제일 마음에 드는 제품을 골라 쓸 것 같다.
-
-요즘은 AI를 쓰기 편하게 하려고 이것저것 한곳에 모으고 있는데, 나중에는 그 AI 덕분에 굳이 한곳에 모으지 않아도 될지 모르겠다.
+**요즘은 AI를 쓰려고 이것저것 한곳에 모으는데, 나중엔 그 AI 덕분에 굳이 모으지 않아도 될지 모르겠다.**
 
 ---
 
-## 비고. 조금 더 궁금하면 펼쳐 보기
-
-같은 주문을 두고 세 가지 질문을 해봤다. 아래는 각 회사의 공식 문서에 나온 기능을 주문 업무에 대입해 본 예시다. 그림을 누르면 원문으로 이동한다.
+## 비고. 더 궁금하면 펼쳐 보기
 
 <details markdown="1">
 <summary><strong>① 방금 들어온 주문은 언제 분석할 수 있을까?</strong> · Databricks, Snowflake, AWS</summary>
@@ -199,6 +166,24 @@ Databricks와 Snowflake는 이제 파는 제품의 종류까지 꽤 겹친다. �
 IBM 원문에서는 *Multi-Agent Architecture with IBM watsonx Orchestrate* 그림을 보면 된다. 사용자의 요청이 들어오는 곳부터 에이전트가 외부 시스템을 호출하는 곳까지 따라가 보기 좋다.
 
 실제 업무에 쓴다면 주문 조회 권한만 있는 사람이 “그럼 옆 센터로 넘겨줘”라고 했을 때 변경이 차단되는지, 요청자와 처리 결과를 나중에 확인할 수 있는지가 궁금하다.
+
+</details>
+
+<details markdown="1">
+<summary><strong>④ 같은 테이블을 읽으면 권한도 따라올까?</strong></summary>
+
+[Apache Iceberg][0]를 지원하는 곳도 많아졌다. Snowflake의 [외부 엔진 연동][1], AWS의 [S3 Tables][2], Google Cloud의 [BigLake][3]가 대표적이다.
+
+운영자 입장에서는 “다른 엔진에서도 읽을 수 있습니다”라는 말을 들으면 한 가지가 더 궁금하다. 기존에 가려 둔 고객 전화번호가 거기서도 가려질까? 테이블을 읽고 쓸 수 있는 범위와 접근 경로별로 적용되는 권한 정책은 각각 확인해야 한다.
+
+</details>
+
+<details markdown="1">
+<summary><strong>⑤ 인수·합병으로 보는 사업 확장</strong></summary>
+
+- [Fivetran과 dbt Labs][19] — 데이터 수집과 변환 도구를 만들던 두 회사가 합병함.
+- [IBM과 Confluent][20] — IBM이 실시간 데이터 스트리밍 기업 Confluent를 인수함.
+- [AWS와 DuckLabs][21] — AWS가 DuckDB 개발사 인수 계약을 발표함.
 
 </details>
 
