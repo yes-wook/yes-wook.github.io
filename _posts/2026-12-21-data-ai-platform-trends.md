@@ -202,6 +202,37 @@ IBM 원문에서는 *Multi-Agent Architecture with IBM watsonx Orchestrate* 그�
 
 </details>
 
+<details markdown="1">
+<summary><strong>④ Iceberg를 지원한다는 말은 어디까지 같은 의미일까?</strong> · Databricks, Snowflake, AWS, Google Cloud</summary>
+
+Snowflake가 [Iceberg v3를 정식 지원][23]한다는 소식을 보고 궁금해졌다. 그럼 다른 회사의 엔진으로도 같은 테이블을 읽고 수정할 수 있을까? 가려 둔 고객 전화번호는 거기서도 가려질까?
+
+확인할 게 세 가지였다. **테이블 포맷 버전, 외부 엔진이 할 수 있는 작업, 권한을 적용하는 경로.**
+
+#### 외부 Spark에서 주문 테이블에 새 행을 추가한다면?
+
+2026년 12월 21일 기준. 각 사 공식 문서에서 대표 경로를 하나씩 골랐다. 아래 읽기·쓰기는 호환되는 클라이언트와 필요한 권한을 갖춘 경우다. v3의 모든 기능을 모든 엔진에서 쓸 수 있다는 뜻은 아니다.
+
+| 플랫폼 | Iceberg 버전 | 외부 엔진에서 읽기·쓰기 |
+|---|---|---|
+| Databricks | [v2·v3][22] | [Unity Catalog REST][24]에서 관리형 Iceberg는 읽기·쓰기 가능. 외부 카탈로그에서 가져온 Foreign Iceberg와 Iceberg 읽기를 켠 Delta는 읽기만 가능 |
+| Snowflake | [v2·v3][23]. v3는 2026년 5월 GA | [Horizon REST][25]에서 Snowflake 관리형 Iceberg v2·v3 모두 읽기·쓰기 가능 |
+| AWS | [S3 Tables v2·v3][26]. v3의 삭제 벡터, 행 계보, VARIANT 등 지원 | [S3 Tables REST][27]로 테이블 생성·조회·갱신 가능. 사용하는 엔진의 v3 기능 지원도 확인해야 함 |
+| Google Cloud | [Lakehouse 런타임 카탈로그][28] 기준 v2는 GA, v3는 Preview | [Iceberg REST][29]로 읽기·쓰기 가능. 카탈로그의 인증 방식에 따라 필요한 저장소 권한이 달라짐 |
+
+예를 들어 Databricks에서 같은 주문 테이블을 Delta와 Iceberg 양쪽에서 읽을 수 있게 해 뒀다고 하자. 외부 Spark에서 Iceberg로 조회가 잘돼도 그 경로로 새 주문을 넣을 수는 없다. **원본이 관리형 Iceberg인지, Iceberg로도 읽히는 Delta인지**에 따라 답이 달라진다.
+
+#### 기존에 가려 둔 전화번호는 어떻게 될까?
+
+- **Databricks** — [Unity Catalog의 행 필터·컬럼 마스크][24]가 걸린 테이블은 외부 클라이언트의 교차 엔진 접근 제어 지원 버전과 설정을 확인해야 함.
+- **Snowflake** — [Snowflake Spark Connector를 쓰는 경로][30]에서는 행 접근 정책과 마스킹 정책을 적용할 수 있음. 일반 REST 연결도 같은 조건이라고 가정하면 안 됨.
+- **AWS** — [Glue Data Catalog와 Lake Formation을 연동한 경로][31]에서 행·열 단위 접근 제어를 지원함. 특정 열을 못 읽게 하는 것과 전화번호 일부만 가려 보여주는 건 구분해야 함.
+- **Google Cloud** — [BigQuery 권한 문서][32]에 따르면 보호된 테이블의 원본을 볼 권한이 없는 사용자가 REST 카탈로그에 저장소 임시 자격 증명을 요청하면 발급이 거절될 수 있음(403). [REST 설정 문서][29]에는 세부 권한 제어가 미지원으로 기재돼 있어 외부 엔진에서 마스킹 결과까지 받을 수 있다고 보긴 어려움.
+
+내가 확인한다면 관리자 계정 대신 전화번호를 볼 수 없는 사용자로 같은 주문을 두 엔진에서 조회해 볼 것 같다. **값이 가려지는지, 조회가 막히는지, 혹시 원문이 보이는지**까지 봐야 하니까.
+
+</details>
+
 [0]: https://iceberg.apache.org/spec/
 [1]: https://docs.snowflake.com/ko/en/release-notes/2026/other/2026-02-06-tables-iceberg-query-using-external-query-engine-snowflake-horizon-ga
 [2]: https://aws.amazon.com/s3/features/tables/
@@ -224,3 +255,14 @@ IBM 원문에서는 *Multi-Agent Architecture with IBM watsonx Orchestrate* 그�
 [19]: https://www.fivetran.com/press/fivetran-dbt-labs-complete-merger-to-create-the-data-infrastructure-for-trusted-ai-agents
 [20]: https://newsroom.ibm.com/2026-03-17-ibm-completes-acquisition-of-confluent,-making-real-time-data-the-engine-of-enterprise-ai-and-agents
 [21]: https://www.aboutamazon.com/news/company-news/aws-ducklabs
+[22]: https://docs.databricks.com/aws/en/iceberg/iceberg-v3
+[23]: https://docs.snowflake.com/en/release-notes/2026/other/2026-05-07-iceberg-v3-ga
+[24]: https://docs.databricks.com/aws/en/external-access/iceberg
+[25]: https://docs.snowflake.com/en/user-guide/tables-iceberg-access-using-external-query-engine-snowflake-horizon
+[26]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/working-with-apache-iceberg-v3.html
+[27]: https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-integrating-open-source.html
+[28]: https://docs.cloud.google.com/lakehouse/docs/about-iceberg-rest-catalog-endpoint
+[29]: https://docs.cloud.google.com/lakehouse/docs/set-up-lakehouse-iceberg-rest-catalog
+[30]: https://docs.snowflake.com/en/user-guide/tables-iceberg-query-using-external-query-engine-snowflake-horizon-enforce-access-policies
+[31]: https://docs.aws.amazon.com/lake-formation/latest/dg/create-s3-tables-catalog.html
+[32]: https://docs.cloud.google.com/lakehouse/docs/fine-grained-access-control
