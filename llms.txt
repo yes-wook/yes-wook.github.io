@@ -15,6 +15,8 @@
 
 ## 개념 노트
 
+- [Databricks와 Snowflake 아키텍처 (2) 2026년에 보는 변화 방향](https://yes-wook.github.io/posts/databricks-snowflake-architecture-changes/): Iceberg 카탈로그, Lakebase와 LTAP, AI 에이전트에 따른 구조 변화
+- [Databricks와 Snowflake 아키텍처 (1) 쿼리 한 건으로 보는 기본 구조](https://yes-wook.github.io/posts/databricks-snowflake-architecture/): 쿼리 한 건으로 비교하는 권한 확인, 파일 선택, 실행 위치
 - [AWS 내부망 연결 개념 정리 — VIF, VGW, DXGW로 VPC와 사내망 잇기](https://yes-wook.github.io/posts/aws-direct-connect-basics/): Direct Connect 기본 구조와 슈퍼넷 광고에 따른 VPC 간 통신 조건
 - [Medallion 아키텍처에 대한 오해 (차원모델과 비교)](https://yes-wook.github.io/posts/medallion-dimensional-model/): Medallion 레이어와 차원모델 grain 비교, Gold에 상세 팩트가 있는 이유
 - [팩트테이블 개념 다시 잡기 — Grain과 Fact/Dimension](https://yes-wook.github.io/posts/fact-table-grain-dimensions/): Grain, Fact/Dimension, 팩트 유형과 가산성
