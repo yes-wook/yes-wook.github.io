@@ -50,7 +50,7 @@ Delta와 Iceberg는 모두 Parquet 파일에 메타데이터를 더해 관리하
 - **계획을 더 빨리 시작합니다.** 테이블 수준의 메타데이터를 저장소 대신 Unity Catalog에서 바로 받습니다.
 - **외부 엔진의 쓰기도 조율합니다.** Spark, Flink, Trino 같은 엔진이 [Iceberg REST Catalog API](https://docs.databricks.com/aws/en/external-access/iceberg)로 들어와도 같은 카탈로그를 거칩니다.
 
-Catalog commits를 켜면 **"현재 버전이 무엇인가"를 정하는 권한**은 카탈로그로 옮겨 갑니다. 쿼리 계획까지 Control Plane으로 옮겨 가는 것 같지는 않습니다.
+Catalog commits를 켜면 **현재 버전을 결정하는 권한**은 카탈로그로 옮겨 갑니다. 쿼리 계획 수립까지 Control Plane으로 옮겨 가는지는 공식 문서에서 찾지 못했는데, 이 부분은 저도 궁금하네요.
 
 ### 1-3. Snowflake는 저장소를 밖으로 엽니다
 
