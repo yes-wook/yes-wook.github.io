@@ -50,7 +50,7 @@ Delta와 Iceberg는 모두 Parquet 파일에 메타데이터를 더해 관리하
 - **계획을 더 빨리 시작합니다.** 테이블 수준의 메타데이터를 저장소 대신 Unity Catalog에서 바로 받습니다.
 - **외부 엔진의 쓰기도 조율합니다.** Spark, Flink, Trino 같은 엔진이 [Iceberg REST Catalog API](https://docs.databricks.com/aws/en/external-access/iceberg)로 들어와도 같은 카탈로그를 거칩니다.
 
-Catalog commits를 켜면 **"현재 버전이 무엇인가"를 정하는 권한**은 카탈로그로 옮겨 가지만 쿼리 계획까지 Control Plane으로 옮겨 가지는 않습니다.
+Catalog commits를 켜면 **"현재 버전이 무엇인가"를 정하는 권한**은 카탈로그로 옮겨 갑니다. 쿼리 계획까지 Control Plane으로 옮겨 가는 것 같지는 않습니다.
 
 ### 1-3. Snowflake는 저장소를 밖으로 엽니다
 
@@ -154,24 +154,22 @@ Snowflake 안에서 트랜잭션을 처리하는 방법으로는 행 기반 저�
 
 ## 3) 컴퓨트도 용도별로 나뉩니다
 
-1편에서는 Warehouse를 한 종류처럼 다뤘지만, 최근에는 쿼리 성격에 따라 엔진이 나뉘고 있습니다.
+같은 생산량 조회라도 3년치를 집계할 때는 처리량이, 수백 명이 대시보드를 열 때는 각자 얼마나 기다리는지가 중요합니다.
 
 | 필요한 것 | Databricks | Snowflake |
 |---|---|---|
 | 1초 미만의 응답과 많은 동시 조회 | [Lakehouse//RT](https://docs.databricks.com/aws/en/compute/sql-warehouse/real-time) (Public Preview) | [Interactive warehouse](https://docs.snowflake.com/en/user-guide/interactive) |
 | 크기와 확장을 덜 신경 쓰기 | [Serverless SQL Warehouse의 IWM](https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-behavior) | [Adaptive Warehouse](https://docs.snowflake.com/en/user-guide/warehouses-adaptive) |
 
-특히 Adaptive Warehouse는 1편에서 설명한 모습과 다릅니다. 크기, 클러스터 수, 자동 중지를 사용자가 정하지 않습니다. 한 계정의 Adaptive Warehouse들은 그 계정 전용의 공유 컴퓨트 풀을 함께 쓰고 비용도 쿼리 단위로 계산합니다. Warehouse는 내가 켜고 끄는 클러스터보다 작업을 묶는 이름에 가까워지고 있습니다.
+Databricks의 IWM은 쿼리마다 필요한 자원을 예측해 바로 실행할지 대기열에 넣을지 정합니다. Snowflake의 Adaptive Warehouse는 크기와 클러스터 수도 플랫폼이 정합니다. 같은 계정의 Adaptive Warehouse끼리 컴퓨트 풀을 공유하고 비용은 쿼리별로 계산합니다.
 
 ## 4) AI는 이 구조의 어디에 붙을까?
 
-두 플랫폼 모두 자연어로 데이터를 묻는 기능과 에이전트를 내놓았습니다. [Genie Agent](https://docs.databricks.com/aws/en/genie-agents/)는 Unity Catalog에 등록된 데이터를 대상으로 질문을 SQL로 바꿉니다. [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)는 계획하고, 도구를 쓰고, 결과를 다시 살피는 과정을 반복합니다. 정형 데이터에는 semantic view를 바탕으로 SQL을 만들고, 문서는 Cortex Search로 찾습니다.
+“어제 공장별 생산량을 알려 줘.” 1편의 쿼리를 이렇게 요청하면 에이전트는 먼저 ‘생산량’의 뜻을 알아야 합니다. 불량품을 포함하면 `SUM(qty)`를 쓰면 되지만, 양품만 센다면 불량 수량을 빼야 합니다. 둘 다 실행에 성공해도 답은 달라질 수 있습니다.
 
-질문이 들어오면 에이전트는 업무 용어와 지표 정의를 확인하고 SQL을 만듭니다. 그 뒤 권한을 확인하고 Warehouse에서 실행해 답을 돌려줍니다.
+[Genie Agent](https://docs.databricks.com/aws/en/genie-agents/)는 Unity Catalog에 등록된 데이터를 바탕으로 SQL을 만듭니다. [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)는 정형 데이터에는 Cortex Analyst와 semantic view를 활용하고, 문서는 Cortex Search로 찾습니다.
 
-에이전트가 SQL을 만든 다음부터는 1편에서 따라간 길과 크게 다르지 않고, 그 앞쪽이 바뀌었습니다. `production`이라는 테이블이 있다는 사실만으로는 부족하고, "생산량"이 불량을 포함하는지 같은 **의미**도 알려 줘야 합니다. 그래서 카탈로그는 이름과 권한뿐 아니라 업무 의미까지 다루는 쪽으로 넓어지고 있습니다.
-
-2장과 3장의 변화도 여기에 이어집니다. 사람보다 자주 묻고 최신 상태를 확인하며 자기 상태도 저장해야 하는 에이전트가 늘면, 빠른 조회와 트랜잭션 처리가 모두 필요해집니다.
+SQL이 만들어진 뒤에는 1편처럼 권한을 확인하고 Warehouse에서 실행합니다. 달라진 건 그 앞단입니다. 이제는 ‘생산량’처럼 사람이 해석하던 **지표의 정의**도 에이전트가 참고할 수 있게 관리해야 합니다.
 
 ## 마무리
 
