@@ -95,7 +95,7 @@ production/
 
 ### 2-3. 드라이버: 읽을 파일을 고르고 일을 나눕니다
 
-Warehouse의 클러스터는 드라이버 하나와 여러 실행 노드로 이루어집니다. [Photon 논문](https://people.eecs.berkeley.edu/~matei/papers/2022/sigmod_photon.pdf)에 따르면 쿼리 계획과 스케줄링은 드라이버가 맡습니다. 파일을 고르는 곳도 Control Plane이 아니라 컴퓨트 안에 있는 드라이버입니다.
+Warehouse의 클러스터는 드라이버 하나와 여러 실행 노드로 이루어집니다. [Photon 논문](https://people.eecs.berkeley.edu/~matei/papers/2022/sigmod_photon.pdf)에 따르면 쿼리 계획과 스케줄링은 드라이버가 맡습니다. 기본 Delta Log 방식에서는 컴퓨트가 파일별 통계를 읽어 필요한 파일을 고릅니다.
 
 파일 선택에는 Delta Log에 기록된 파일별 최솟값과 최댓값을 씁니다. `day_key = '2026-12-01'` 조건이라면 다음과 같습니다.
 
